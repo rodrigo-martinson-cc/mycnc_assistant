@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Users with Chat Assistant</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        font-family: Inter, sans-serif;
+        background: #f5f7fb;
+        color: #1a1a1a;
+      }
+
+      /* Layout */
+      .layout {
+        display: flex;
+        height: 100vh;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 240px;
+        background: white;
+        padding: 24px 16px;
+        border-right: 1px solid #e5e7eb;
+        overflow-y: auto;
+      }
+
+      .sidebar h4 {
+        margin: 24px 0 12px;
+        font-size: 14px;
+        color: #64748b;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .sidebar .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-bottom: 6px;
+        font-size: 15px;
+      }
+
+      .menu-item.active {
+        background: #e6efff;
+        color: #0059ff;
+        font-weight: 600;
+      }
+
+      /* Top Bar */
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 32px;
+        background: linear-gradient(90deg, #ffffff 0%, #f3f0ff 100%);
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .breadcrumb {
+        font-size: 14px;
+        color: #6b7280;
+      }
+
+      .title {
+        font-size: 32px;
+        font-weight: 700;
+        margin-top: 4px;
+      }
+
+      /* Content */
+      .content {
+        flex: 1;
+        padding: 24px 32px;
+        overflow-y: auto;
+      }
+
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+      }
+
+      .table th,
+      .table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+      }
+
+      .table th {
+        background: #f9fafb;
+        font-weight: 600;
+        color: #475569;
+        font-size: 14px;
+      }
+
+      .badge {
+        background: #e7f0ff;
+        color: #0059ff;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Avatar */
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* Chat Assistant Styles */
+      .chat-bubble {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 1000;
+      }
+
+      .chat-button {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0059ff 0%, #0041bb 100%);
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 89, 255, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+      }
+
+      .chat-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 16px rgba(0, 89, 255, 0.5);
+      }
+
+      .chat-button svg {
+        width: 28px;
+        height: 28px;
+        fill: white;
+      }
+
+      .chat-window {
+        position: fixed;
+        bottom: 100px;
+        right: 24px;
+        width: 380px;
+        height: 550px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 999;
+      }
+
+      .chat-window.open {
+        display: flex;
+      }
+
+      .chat-header {
+        background: linear-gradient(135deg, #0059ff 0%, #0041bb 100%);
+        color: white;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .chat-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .chat-header .subtitle {
+        font-size: 13px;
+        opacity: 0.9;
+        margin-top: 4px;
+      }
+
+      .close-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+      }
+
+      .close-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f9fafb;
+      }
+
+      .message {
+        margin-bottom: 16px;
+        display: flex;
+        gap: 10px;
+      }
+
+      .message.assistant {
+        flex-direction: row;
+      }
+
+      .message.user {
+        flex-direction: row-reverse;
+      }
+
+      .message-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #0059ff;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      .message.user .message-avatar {
+        background: #64748b;
+      }
+
+      .message-content {
+        max-width: 75%;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .message.assistant .message-content {
+        background: white;
+        color: #1a1a1a;
+        border: 1px solid #e5e7eb;
+      }
+
+      .message.user .message-content {
+        background: #0059ff;
+        color: white;
+      }
+
+      .chat-input-area {
+        padding: 16px;
+        background: white;
+        border-top: 1px solid #e5e7eb;
+      }
+
+      .chat-input-wrapper {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .chat-input {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1px solid #d0d7e2;
+        border-radius: 24px;
+        font-size: 14px;
+        font-family: Inter, sans-serif;
+        outline: none;
+        transition: border 0.2s;
+      }
+
+      .chat-input:focus {
+        border-color: #0059ff;
+      }
+
+      .send-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #0059ff;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+      }
+
+      .send-btn:hover {
+        background: #0041bb;
+      }
+
+      .send-btn:disabled {
+        background: #cbd5e1;
+        cursor: not-allowed;
+      }
+
+      .send-btn svg {
+        width: 20px;
+        height: 20px;
+        fill: white;
+      }
+
+      .typing-indicator {
+        display: flex;
+        gap: 4px;
+        padding: 12px 16px;
+      }
+
+      .typing-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #94a3b8;
+        animation: typing 1.4s infinite;
+      }
+
+      .typing-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .typing-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typing {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+        }
+        30% {
+          transform: translateY(-8px);
+        }
+      }
+
+      .quick-actions {
+        padding: 12px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        background: white;
+        border-top: 1px solid #e5e7eb;
+      }
+
+      .quick-action-btn {
+        padding: 8px 14px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: #475569;
+        font-weight: 500;
+      }
+
+      .quick-action-btn:hover {
+        background: #e6efff;
+        border-color: #0059ff;
+        color: #0059ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div
+          style="
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 24px;
+            color: #0059ff;
+          "
+        >
+          Cast & Crew
+        </div>
+
+        <h4>Universal</h4>
+
+        <div class="menu-item">Projects</div>
+        <div class="menu-item">Reporting+</div>
+        <div class="menu-item">Studio+</div>
+        <div class="menu-item">Company Settings</div>
+
+        <h4>Project</h4>
+        <div class="menu-item">Wicked</div>
+        <div class="menu-item">Onboarding</div>
+        <div class="menu-item">Timekeeping</div>
+        <div class="menu-item">PSL+</div>
+        <div class="menu-item">Project Settings</div>
+        <div class="menu-item active">Project Users</div>
+
+        <h4>User</h4>
+        <div class="menu-item">User Preferences</div>
+        <div class="menu-item">Logout</div>
+      </aside>
+
+      <!-- Main Section -->
+      <main style="flex: 1; display: flex; flex-direction: column">
+        <div class="topbar">
+          <div>
+            <div class="breadcrumb">Universal / Wicked / Project Users</div>
+            <div class="title">Project Users</div>
+            <div style="font-size: 14px; color: #6b7280; margin-top: 4px">
+              Last updated: Oct 4, 2024 at 10:00am GMT
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px">
+            <button
+              style="
+                padding: 10px 14px;
+                border-radius: 8px;
+                background: white;
+                border: 1px solid #d0d7e2;
+                cursor: pointer;
+              "
+            >
+              Onboard Crew Member
+            </button>
+            <button
+              style="
+                padding: 10px 14px;
+                border-radius: 8px;
+                background: #0059ff;
+                border: none;
+                color: white;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              Add Project User
+            </button>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Invited Users Card -->
+          <div class="card">
+            <h3 style="margin-top: 0; font-size: 20px; font-weight: 700">
+              All Users
+              <span style="color: #6b7280; font-weight: 500">(30)</span>
+            </h3>
+
+            <div style="display: flex; gap: 20px; margin-top: 20px">
+              <div
+                style="
+                  flex: 0 0 260px;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 12px;
+                  padding: 20px;
+                "
+              >
+                <div
+                  style="
+                    font-size: 15px;
+                    font-weight: 600;
+                    margin-bottom: 10px;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                  "
+                >
+                  Invited Users
+                </div>
+                <div style="font-size: 40px; font-weight: 700">3</div>
+                <a
+                  href="#"
+                  style="font-size: 14px; color: #0059ff; font-weight: 500"
+                  >View Invited Users</a
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <table class="table">
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Last logged in</th>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="row">
+                  <div class="avatar">JS</div>
+                  John Smith
+                </div>
+              </td>
+              <td>john.smith@company.com</td>
+              <td>+1 (555) 123-4567</td>
+              <td><span class="badge">Department Head</span></td>
+              <td>2024-01-10</td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="row">
+                  <div class="avatar">AJ</div>
+                  Alice Johnson
+                </div>
+              </td>
+              <td>alice.johnson@company.com</td>
+              <td>+1 (555) 987-6543</td>
+              <td><span class="badge">Product Accountant</span></td>
+              <td>2024-01-15</td>
+            </tr>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <!-- Chat Assistant Bubble -->
+    <div class="chat-bubble">
+      <!-- Chat Button -->
+      <button class="chat-button" id="chatBtn">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
+          />
+        </svg>
+      </button>
+
+      <!-- Chat Window -->
+      <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+          <div>
+            <h3>MyC&C Assistant</h3>
+            <div class="subtitle">Here to help with your workspace</div>
+          </div>
+          <button class="close-btn" id="closeBtn">✕</button>
+        </div>
+
+        <div class="quick-actions">
+          <button
+            class="quick-action-btn"
+            onclick="sendQuickMessage('Show me all users')"
+          >
+            Show all users
+          </button>
+          <button
+            class="quick-action-btn"
+            onclick="sendQuickMessage('Who are the invited users?')"
+          >
+            Invited users
+          </button>
+          <button
+            class="quick-action-btn"
+            onclick="sendQuickMessage('Help with timecards')"
+          >
+            Timecards
+          </button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="message assistant">
+            <div class="message-avatar">AI</div>
+            <div class="message-content">
+              👋 Hi! I'm your MyC&C Assistant. I can see you're on the
+              <strong>Project Users</strong> page for the
+              <strong>Wicked</strong> project.<br /><br />
+              How can I help you today?
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="chat-input-wrapper">
+            <input
+              type="text"
+              class="chat-input"
+              id="chatInput"
+              placeholder="Ask me anything..."
+            />
+            <button class="send-btn" id="sendBtn">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const chatBtn = document.getElementById("chatBtn");
+      const chatWindow = document.getElementById("chatWindow");
+      const closeBtn = document.getElementById("closeBtn");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const chatMessages = document.getElementById("chatMessages");
+
+      // Toggle chat window
+      chatBtn.addEventListener("click", () => {
+        chatWindow.classList.toggle("open");
+        if (chatWindow.classList.contains("open")) {
+          chatInput.focus();
+        }
+      });
+
+      closeBtn.addEventListener("click", () => {
+        chatWindow.classList.remove("open");
+      });
+
+      // Send message function
+      function sendMessage() {
+        const message = chatInput.value.trim();
+        if (!message) return;
+
+        // Add user message
+        addMessage(message, "user");
+        chatInput.value = "";
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        // Simulate AI response
+        setTimeout(() => {
+          hideTypingIndicator();
+          const response = generateResponse(message);
+          addMessage(response, "assistant");
+        }, 1000 + Math.random() * 1000);
+      }
+
+      function addMessage(text, sender) {
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `message ${sender}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = sender === "user" ? "You" : "AI";
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+        content.innerHTML = text;
+
+        msgDiv.appendChild(avatar);
+        msgDiv.appendChild(content);
+        chatMessages.appendChild(msgDiv);
+
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function showTypingIndicator() {
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "message assistant";
+        typingDiv.id = "typingIndicator";
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = "AI";
+
+        const indicator = document.createElement("div");
+        indicator.className = "message-content typing-indicator";
+        indicator.innerHTML =
+          '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+        typingDiv.appendChild(avatar);
+        typingDiv.appendChild(indicator);
+        chatMessages.appendChild(typingDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function hideTypingIndicator() {
+        const indicator = document.getElementById("typingIndicator");
+        if (indicator) indicator.remove();
+      }
+
+      function generateResponse(message) {
+        const lower = message.toLowerCase();
+
+        if (
+          lower.includes("user") ||
+          lower.includes("show") ||
+          lower.includes("list")
+        ) {
+          return "I can see <strong>2 active users</strong> on this page:<br><br>• <strong>John Smith</strong> (Department Head) - last logged in Jan 10, 2024<br>• <strong>Alice Johnson</strong> (Product Accountant) - last logged in Jan 15, 2024<br><br>There are also <strong>3 invited users</strong> pending. Would you like to view them?";
+        }
+
+        if (lower.includes("invite") || lower.includes("pending")) {
+          return "There are currently <strong>3 invited users</strong> who haven't completed their onboarding yet. You can click 'View Invited Users' in the card above to see their details.";
+        }
+
+        if (lower.includes("add") || lower.includes("onboard")) {
+          return "To add a new user, you can use the <strong>'Add Project User'</strong> button in the top-right corner. If they need full onboarding, use <strong>'Onboard Crew Member'</strong> instead.";
+        }
+
+        if (lower.includes("timecard") || lower.includes("time")) {
+          return "For timecard information, you'll want to navigate to the <strong>Hours+</strong> section in the left sidebar under the Project menu. Would you like help with anything else on this page?";
+        }
+
+        if (lower.includes("payroll")) {
+          return "Payroll information isn't visible on the current Project Users page. You may need to check the <strong>Reporting+</strong> or navigate to a specific payroll module. Can I help you with anything else?";
+        }
+
+        return "I'm here to help! I can answer questions about the users on this page, help you navigate to other sections, or explain any features you see. What would you like to know?";
+      }
+
+      function sendQuickMessage(msg) {
+        chatInput.value = msg;
+        sendMessage();
+      }
+
+      // Event listeners
+      sendBtn.addEventListener("click", sendMessage);
+      chatInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendMessage();
+      });
+    </script>
+  </body>
+</html>
